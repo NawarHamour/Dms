@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta
+      name="description"
+      content="DMS – Dokumentenmanagementsystem mit Ordnerstruktur, Upload, Suche und Speicherplatz-Kontrolle"
+    />
+    <title>DMS – Dokumentenmanagementsystem</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <!-- ================= Login ================= -->
+    <div id="login-view" class="auth-wrap">
+      <form id="login-form" class="auth-card" novalidate>
+        <div class="auth-brand">
+          <span class="auth-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+            </svg>
+          </span>
+          <div>
+            <h1>DMS</h1>
+            <p>Dokumentenmanagementsystem</p>
+          </div>
+        </div>
+
+        <h2>Anmeldung</h2>
+        <p class="auth-sub">Melden Sie sich an, um Ihre Dokumente zu verwalten.</p>
+
+        <div id="login-error" class="alert error hidden" role="alert"></div>
+
+        <label for="login-username">Benutzername</label>
+        <input id="login-username" name="username" type="text" autocomplete="username" required />
+
+        <label for="login-password">Passwort</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+
+        <button type="submit" class="btn primary full" style="margin-top: 20px">Anmelden</button>
+
+        <p class="demo-hint">Demo-Zugang: <code>demo</code> / <code>demo123</code></p>
+      </form>
+    </div>
+
+    <!-- ================= App ================= -->
+    <div id="app-view" class="app hidden">
+      <aside id="sidebar" class="sidebar" aria-label="Seitenleiste">
+        <div class="brand">
+          <span class="auth-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+            </svg>
+          </span>
+          <div>
+            <span class="brand-title">DMS</span>
+            <span class="brand-sub">Dokumentenmanagement</span>
+          </div>
+        </div>
+
+        <div class="tree-head">
+          <span>Ordner</span>
+          <button id="new-folder-btn" class="icon-btn sidebar-btn" title="Neuer Ordner" aria-label="Neuer Ordner anlegen">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+          </button>
+        </div>
+
+        <nav id="folder-tree" class="tree" aria-label="Ordnerstruktur"></nav>
+
+        <div class="storage">
+          <div class="storage-text">
+            <span>Speicherplatz</span>
+            <strong id="storage-usage">–</strong>
+          </div>
+          <div class="storage-bar"><div id="storage-fill" class="storage-fill"></div></div>
+        </div>
+
+        <button id="logout-btn" class="btn ghost">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          Abmelden
+        </button>
+      </aside>
+
+      <div id="backdrop" class="backdrop" hidden></div>
+
+      <div class="main">
+        <header class="topbar">
+          <button id="menu-btn" class="icon-btn only-mobile" aria-label="Seitenleiste öffnen">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+
+          <nav id="breadcrumb" class="breadcrumb" aria-label="Ordnerpfad"></nav>
+
+          <div id="folder-actions" class="folder-actions hidden">
+            <button id="folder-rename-btn" class="icon-btn" title="Ordner umbenennen" aria-label="Ordner umbenennen">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+              </svg>
+            </button>
+            <button id="folder-move-btn" class="icon-btn" title="Ordner verschieben" aria-label="Ordner verschieben">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="5 9 2 12 5 15" /><polyline points="9 5 12 2 15 5" /><polyline points="15 19 12 22 9 19" /><polyline points="19 9 22 12 19 15" /><line x1="2" y1="12" x2="22" y2="12" /><line x1="12" y1="2" x2="12" y2="22" />
+              </svg>
+            </button>
+            <button id="folder-delete-btn" class="icon-btn danger" title="Ordner löschen" aria-label="Ordner löschen">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Dokumente durchsuchen"
+              aria-label="Dokumente durchsuchen"
+            />
+          </div>
+
+          <button id="upload-btn" class="btn primary">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>Hochladen</span>
+          </button>
+        </header>
+
+        <main id="content" class="content">
+          <div id="drop-overlay" class="drop-overlay hidden">
+            <div class="drop-box">Dateien hier ablegen, um sie hochzuladen</div>
+          </div>
+
+          <p id="list-info" class="list-info hidden"></p>
+
+          <div class="table-card">
+            <table class="file-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="sortable" data-sort="name">Name <span class="sort-ind"></span></th>
+                  <th scope="col" id="th-path" hidden>Ort</th>
+                  <th scope="col">Typ</th>
+                  <th scope="col" class="sortable col-size" data-sort="size">Größe <span class="sort-ind"></span></th>
+                  <th scope="col" class="sortable col-date col-hide-mobile" data-sort="date">Datum <span class="sort-ind"></span></th>
+                  <th scope="col" class="col-actions">Aktionen</th>
+                </tr>
+              </thead>
+              <tbody id="file-rows"></tbody>
+            </table>
+
+            <div id="empty-state" class="empty-state hidden">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+              </svg>
+              <p id="empty-title" class="empty-title">Dieser Ordner ist leer</p>
+              <p id="empty-text" class="empty-text">
+                Laden Sie Dateien hoch oder legen Sie einen neuen Ordner an.
+              </p>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- ================= Dialogs ================= -->
+    <input id="file-input" type="file" multiple hidden />
+
+    <dialog id="dialog-folder" class="dialog">
+      <form id="form-folder" novalidate>
+        <h3 id="dialog-folder-title">Neuer Ordner</h3>
+        <label for="folder-name">Name</label>
+        <input id="folder-name" type="text" maxlength="60" required />
+        <div class="dialog-actions">
+          <button type="button" class="btn ghost" data-close>Abbrechen</button>
+          <button type="submit" id="folder-submit" class="btn primary">Erstellen</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dialog-move" class="dialog">
+      <h3>Verschieben nach …</h3>
+      <p>Wählen Sie den Zielordner aus.</p>
+      <div id="move-tree" class="move-tree"></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" data-close>Abbrechen</button>
+        <button type="button" id="move-confirm" class="btn primary">Hierher verschieben</button>
+      </div>
+    </dialog>
+
+    <dialog id="dialog-confirm" class="dialog">
+      <h3 id="confirm-title">Sind Sie sicher?</h3>
+      <p id="confirm-text"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" data-close>Abbrechen</button>
+        <button type="button" id="confirm-accept" class="btn danger">Löschen</button>
+      </div>
+    </dialog>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "name": "dms-dokumentenmanagement",
+  "version": "1.0.0",
+  "description": "Dokumentenmanagementsystem (DMS) mit Ordnerstruktur, Upload, Suche und Speicherplatz-Kontrolle – Node.js, Express und SQLite",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "dms",
+    "document-management",
+    "express",
+    "sqlite",
+    "nodejs"
+  ],
+  "author": "Nawar Hamour",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^12.2.0",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "multer": "^2.0.1"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true
+  }
+}
